@@ -1,0 +1,12 @@
+node_modules/
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+app/src/main/jniLibs/arm64-v8a/libeliane_host.so
+.env
+*.keystore
+*.jks
+.DS_Store
