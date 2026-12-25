@@ -1,0 +1,48 @@
+name: build
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.4.4 }
+      - name: Instalar deps do host (pinadas)
+        working-directory: host
+        run: bun install --frozen-lockfile || bun install
+      - name: Testes do protocolo NDJSON
+        working-directory: host
+        run: bun test
+      - name: Anti-localhost/TCP
+        run: bash scripts/check-no-tcp.sh
+      - name: Cross-compile host para Android ARM64 (Bionic)
+        working-directory: host
+        run: |
+          bun build --compile --target=bun-android-arm64 src/main.ts \
+            --outfile ../app/src/main/jniLibs/arm64-v8a/libeliane_host.so
+          file ../app/src/main/jniLibs/arm64-v8a/libeliane_host.so
+          ls -lh ../app/src/main/jniLibs/arm64-v8a/libeliane_host.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libeliane_host-arm64
+          path: app/src/main/jniLibs/arm64-v8a/libeliane_host.so
+  apk:
+    needs: host
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: libeliane_host-arm64, path: app/src/main/jniLibs/arm64-v8a }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.9 }
+      - name: Gerar wrapper (nao versionado nesta fase) e compilar APK debug
+        run: |
+          gradle wrapper --gradle-version 8.9
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eliane-2.0-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+# Sem segredos, sem release automatico nesta fase.
