@@ -107,3 +107,12 @@ A UI já avisa isso. Não apresentar modo local como offline sem modelo.
   Prompt com modelo ainda exige provedor/chave do usuário — não testado.
 - `bun test`: 3 pass/0 fail/19 expects. `check-no-tcp`: OK.
 - Falta: CI verde (host+apk) após o push desta correção e teste no aparelho.
+- CI run #4 (push 04535e2): host VERDE (cross-compile incluso); apk falhou no
+  passo Gradle. Causa provavel corrigida: teste unitario local usava org.json
+  (stub do Android quebra fora do aparelho) -> testImplementation
+  org.json:json:20240303 (commit remoto 3809839).
+- CI run #5 (3809839): **SUCCESS em 2m11s, host + apk verdes.** Artefatos:
+  `eliane-2.0-debug-apk` 63,8 MB (zip do artefato) e `libeliane_host-arm64`
+  53,3 MB. APK debug instalavel ao lado da Eliane original; teste no aparelho
+  do dono e o proximo passo (start do host, ping, sessao, prompt com provedor
+  dele, voz, RAM/bateria). Tamanho segue alto pelo runtime Bun+OpenCode.
