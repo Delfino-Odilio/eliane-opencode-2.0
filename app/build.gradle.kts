@@ -34,4 +34,6 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     testImplementation("junit:junit:4.13.2")
+    // org.json do Android e stub em teste unitario local; usar a lib real.
+    testImplementation("org.json:json:20240303")
 }
