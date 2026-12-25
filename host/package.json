@@ -9,7 +9,8 @@
     "check:no-tcp": "bash ../scripts/check-no-tcp.sh"
   },
   "dependencies": {
-    "@opencode/sdk": "2.6.7"
+    "@opencode/sdk": "2.6.7",
+    "@anthropic-ai/claude-agent-sdk": "file:./stubs/claude-agent-sdk"
   },
   "devDependencies": {
     "@types/bun": "1.4.0",

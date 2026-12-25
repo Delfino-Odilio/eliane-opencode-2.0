@@ -79,3 +79,31 @@ A UI já avisa isso. Não apresentar modo local como offline sem modelo.
 2. Instalar no aparelho do dono e provar: start do host, ping, sessão,
    prompt com provedor dele, voz STT/TTS, nenhum listener, RAM/bateria.
 3. Decidir sobre tamanho >110 MB (aceitar, baixar host depois, ou runtime menor).
+
+## 9. Atualização 2026-12-25 noite — CI, erro reproduzido, correção, motor real
+- Repo criado pelo dono e tornado público por ele; workflow adicionado por ele
+  (head remoto d1603a5). Runs #1/#3 do CI: checkout/setup-bun/install/testes
+  NDJSON/anti-TCP passaram; cross-compile falhou em ~1s (exit 1); apk pulado.
+- Com autorização explícita do dono ("Autorizo compilar o host aqui para
+  reproduzir o erro"), o comando exato do CI foi reproduzido localmente.
+  Erro exato: `Could not resolve: "@anthropic-ai/claude-agent-sdk"` em
+  `@opencode/core/dist/plugin/provider/claude-agent/claude/agent-sdk.js:2`.
+  Causa: peer dependency OPCIONAL do @opencode/core 2.6.7; o bundler resolve
+  o import dinâmico preguiçoso mesmo sem o provedor ser usado. O SDK real
+  depende de binário glibc (não roda em Android/Bionic), então instalar o
+  pacote oficial não é a correção certa para o APK.
+- Correção (fora do workflow): stub local em `host/stubs/claude-agent-sdk/`
+  declarado como dependência `file:` em `host/package.json`, satisfazendo o
+  peer; se o provedor Claude Agent for selecionado, falha com erro claro
+  (mesmo espírito do stub workerd do upstream). Demais provedores intactos.
+- Cross-compile do host REAL após a correção: sucesso, 3205 módulos,
+  `libeliane_host.so` = 129 MB, ELF aarch64 pie, interpreter
+  `/system/bin/linker64` (Bionic), LOAD align 0x4000/0x10000 (16 KB). ✅
+  Binário não versionado (.gitignore já cobria).
+- Motor real provado em x86_64 via NDJSON (workspace temporário, sem chave):
+  ready → pong → evento real `server.connected` → `session.create` retornou
+  sessionID real → evento `session.created` na timeline → shutdown/bye,
+  exit 0, e `ss -tlnp` sem listener TCP do bun durante a execução. ✅
+  Prompt com modelo ainda exige provedor/chave do usuário — não testado.
+- `bun test`: 3 pass/0 fail/19 expects. `check-no-tcp`: OK.
+- Falta: CI verde (host+apk) após o push desta correção e teste no aparelho.

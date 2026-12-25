@@ -1,0 +1,9 @@
+{
+  "name": "@anthropic-ai/claude-agent-sdk",
+  "version": "0.3.301",
+  "private": true,
+  "description": "STUB da Eliane 2.0: o Claude Agent SDK real depende de binario glibc e nao roda no Android/Bionic. Este stub satisfaz o peer opcional do @opencode/core para o bundle compilar; o provedor Claude Agent fica indisponivel e falha com erro claro se selecionado. Nao e o pacote oficial da Anthropic.",
+  "type": "module",
+  "main": "index.js",
+  "exports": { ".": "./index.js" }
+}
